@@ -1381,3 +1381,7 @@ footer span {
 .student-staff-remarks{margin-top:16px;padding:14px 16px;border:1px solid #c8b77f;border-left:4px solid #b2934c;border-radius:9px;background:#fffdf6}
 .student-staff-remarks strong{display:block;margin-bottom:6px;color:#715d2d}
 .student-staff-remarks p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+
+/* STAFF APPLICATION DELETE ACTION */
+.danger-action{color:#a52b2b!important;border-color:#d9a4a4!important;background:#fff7f7!important}
+.danger-action:hover{background:#fce8e8!important}
