@@ -1389,3 +1389,17 @@ footer span {
 /* SERVICE-SPECIFIC STAFF SIDEBAR */
 .service-menu-label{margin-top:12px;padding-top:13px;border-top:1px solid var(--line);padding-bottom:5px}
 .service-side{font-size:11px;line-height:1.35;padding:9px 10px;white-space:normal;width:100%;overflow-wrap:anywhere}
+
+/* HOSTEL INSPECTION REGISTER */
+.inspection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 18px}
+.inspection-toolbar h2{margin:0 0 5px;font-size:19px}
+.inspection-count{font-size:12px;font-weight:700;color:#806b37;background:#f8f5e9;border:1px solid #e7dec2;border-radius:20px;padding:7px 12px;white-space:nowrap}
+.inspection-form{margin-bottom:22px}
+.inspection-form h3{margin:0 0 16px}
+.inspection-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.inspection-form-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text)}
+.inspection-form-grid input,.inspection-form-grid select,.inspection-form-grid textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-weight:400;min-width:0}
+.inspection-form-grid textarea{resize:vertical}
+.inspection-findings{grid-column:1/-1}
+.inspection-status{max-width:165px;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit}
+@media(max-width:650px){.inspection-form-grid{grid-template-columns:1fr}.inspection-findings{grid-column:auto}.inspection-toolbar{align-items:flex-start;flex-direction:column}}
