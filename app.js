@@ -95,8 +95,7 @@ async function loadSharedRecords(){
  if(error){toast('Could not load applications: '+error.message);return;}
  sharedRecords=(data||[]).map(x=>({ref:x.reference_no,service:x.service_title,type:x.service_type,email:'',submitted:x.submitted_at,status:x.status,notes:x.staff_remarks,data:x.form_data||{},history:[] ,id:x.id,user_id:x.user_id}));
 }
-records=()=>sharedRecords;
-save=()=>{}; // Shared records are saved directly to Supabase.
+// Shared records are loaded from Supabase; no browser-local records are used.
 
 $('#applicationForm').onsubmit=async e=>{
  e.preventDefault();
