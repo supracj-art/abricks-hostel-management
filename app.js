@@ -124,7 +124,9 @@ renderDash=async function(){
  }else if(activeTab==='inspections'){
  const {data:inspectionRows,error:inspectionError}=await db.from('hostel_inspections').select('*').order('inspection_date',{ascending:false}).order('created_at',{ascending:false});
  const inspections=inspectionRows||[];
- const statuses=['Scheduled','In Progress','Passed','Failed','Follow-up Required'];
+ const statuses=['Scheduled','In Progress','Passed','Failed','Follow-up Required','Completed'];
+ const statusValue=v=>({'Scheduled':'scheduled','In Progress':'in_progress','Passed':'passed','Failed':'failed','Follow-up Required':'follow_up','Completed':'completed'}[v]||v);
+ const statusLabel=v=>({'pending':'Scheduled','scheduled':'Scheduled','in_progress':'In Progress','passed':'Passed','failed':'Failed','follow_up':'Follow-up Required','completed':'Completed'}[v]||v);
  content='<div class="inspection-toolbar"><div><h2>Inspection register</h2><p class="muted">Schedule, record and track hostel room inspections.</p></div><span class="inspection-count">'+inspections.length+' records</span></div>'+
  (inspectionError?'<div class="notice">Unable to load inspections: '+esc(inspectionError.message)+'</div>':'')+
  '<form id="newInspectionForm" class="panel inspection-form"><h3>New Inspection</h3><div class="inspection-form-grid">'+
@@ -137,7 +139,7 @@ renderDash=async function(){
  '</div><button class="primary" type="submit">Save Inspection</button></form>'+
  '<div class="section-head"><h2>Inspection records ('+inspections.length+')</h2></div>'+
  '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Hostel</th><th>Room / Unit</th><th>Inspector</th><th>Findings</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
- (inspections.length?inspections.map(x=>'<tr><td>'+esc(x.inspection_date)+'</td><td>'+esc(x.hostel_name)+'</td><td>'+esc(x.unit_number)+'</td><td>'+esc(x.inspector_name)+'</td><td>'+esc(x.findings||'—')+'</td><td><select class="inspection-status" onchange="updateInspectionStatus(&quot;'+x.id+'&quot;,this.value)">'+statuses.map(v=>'<option'+(v===x.status?' selected':'')+'>'+v+'</option>').join('')+'</select></td><td><button type="button" class="action danger-action" onclick="deleteInspection(&quot;'+x.id+'&quot;)">Delete</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No inspections recorded yet. Use New Inspection to create the first record.</td></tr>')+
+ (inspections.length?inspections.map(x=>'<tr><td>'+esc(x.inspection_date)+'</td><td>'+esc(x.hostel_name)+'</td><td>'+esc(x.unit_number)+'</td><td>'+esc(x.inspector_name)+'</td><td>'+esc(x.findings||'—')+'</td><td><select class="inspection-status" onchange="updateInspectionStatus(&quot;'+x.id+'&quot;,this.value)">'+statuses.map(v=>'<option value="'+statusValue(v)+'"'+(statusValue(v)===x.status||v===statusLabel(x.status)?' selected':'')+'>'+v+'</option>').join('')+'</select></td><td><button type="button" class="action danger-action" onclick="deleteInspection(&quot;'+x.id+'&quot;)">Delete</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">No inspections recorded yet. Use New Inspection to create the first record.</td></tr>')+
  '</tbody></table></div>';
 }
  else content='<div class="panel"><h2>Export application data</h2><p class="muted">Download a workbook of the shared applications currently stored in Supabase.</p><button class="primary" onclick="exportWorkbook()">Download Excel workbook</button></div>';
@@ -147,7 +149,7 @@ renderDash=async function(){
   if(form)form.onsubmit=async e=>{
    e.preventDefault();
    const fd=new FormData(form);
-   const payload={inspection_date:fd.get('inspection_date'),hostel_name:String(fd.get('hostel_name')).trim(),unit_number:String(fd.get('unit_number')).trim(),inspector_name:String(fd.get('inspector_name')).trim(),findings:String(fd.get('findings')||'').trim(),status:fd.get('status'),created_by:currentUser?.id||null};
+   const payload={inspection_date:fd.get('inspection_date'),hostel_name:String(fd.get('hostel_name')).trim(),unit_number:String(fd.get('unit_number')).trim(),inspector_name:String(fd.get('inspector_name')).trim(),findings:String(fd.get('findings')||'').trim(),status:statusValue(fd.get('status')),created_by:currentUser?.id||null};
    const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Saving…';
    const {error}=await db.from('hostel_inspections').insert(payload);
    button.disabled=false;button.textContent='Save Inspection';
@@ -157,9 +159,10 @@ renderDash=async function(){
  }
 };
 window.updateInspectionStatus=async function(id,status){
- const allowed=['Scheduled','In Progress','Passed','Failed','Follow-up Required'];
+ const allowed=['Scheduled','In Progress','Passed','Failed','Follow-up Required','Completed'];
  if(!allowed.includes(status)){toast('Invalid inspection status.');return;}
- const {error}=await db.from('hostel_inspections').update({status}).eq('id',id);
+ const dbStatus=({'Scheduled':'scheduled','In Progress':'in_progress','Passed':'passed','Failed':'failed','Follow-up Required':'follow_up','Completed':'completed'})[status];
+ const {error}=await db.from('hostel_inspections').update({status:dbStatus}).eq('id',id);
  if(error){toast('Could not update inspection: '+error.message);return;}
  toast('Inspection status updated.');
 };
