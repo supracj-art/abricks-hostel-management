@@ -107,15 +107,33 @@ renderDash=async function(){
  if(!loggedIn)return;
  await loadSharedRecords();
  let r=sharedRecords,pending=r.filter(x=>x.status==='Pending Review').length,approved=r.filter(x=>x.status==='Approved').length,maint=r.filter(x=>x.type==='maintenance'&&!['Completed','Rejected'].includes(x.status)).length;
+ const allStatuses=['Pending Review','Approved','Rejected','Further Information Required','In Progress','Completed','On Hold','Acknowledged'];
+ const serviceInfo=[{id:'curfew',name:'Working Student – Late Return'},{id:'checkout',name:'Hostel Check-Out / Vacating'},{id:'change',name:'Hostel Change Request'},{id:'leave',name:'Temporary Leave / Outstation'},{id:'maintenance',name:'Maintenance Request / Report'}];
+ const countStatus=(list,status)=>list.filter(x=>x.status===status).length;
+ const statusCards=list=>'<div class="service-status-grid">'+allStatuses.map(st=>'<div class="service-status-card"><b>'+countStatus(list,st)+'</b><span>'+esc(st)+'</span></div>').join('')+'</div>';
  const headings={overview:'Hostel Management Dashboard',applications:'Applications',students:'Student Records',maintenance:'Maintenance Management',inspections:'Inspections',reports:'Reports & Export'};
- $('#dashHeading').textContent=headings[activeTab]||headings.overview;
+ $('#dashHeading').textContent=headings[activeTab]||serviceInfo.find(x=>'service-'+x.id===activeTab)?.name||headings.overview;
  let content='';
- if(activeTab==='overview')content='<div class="stats"><div class="stat"><b>'+r.length+'</b><span>Total applications</span></div><div class="stat"><b>'+pending+'</b><span>Pending review</span></div><div class="stat"><b>'+approved+'</b><span>Approved</span></div><div class="stat"><b>'+maint+'</b><span>Open maintenance cases</span></div></div><div class="section-head"><h2>Recent submissions</h2><button class="action" onclick="activeTab=\'applications\';renderDash()">View all</button></div>'+table(r.slice(0,8));
+ if(activeTab==='overview'){
+  const {data:inspectionRows}=await db.from('hostel_inspections').select('id,inspection_date,hostel_name,unit_number,inspector_name,status').order('inspection_date',{ascending:true});
+  const inspections=inspectionRows||[],today=new Date().toLocaleDateString('en-CA');
+  const upcoming=inspections.filter(x=>x.inspection_date>=today&&!['completed','passed','failed'].includes(String(x.status||'').toLowerCase())).slice(0,8);
+  const inspectionCounts={total:inspections.length,planned:upcoming.length,inProgress:inspections.filter(x=>['in_progress','in progress'].includes(String(x.status||'').toLowerCase())).length,followUp:inspections.filter(x=>['follow_up','follow-up required','failed'].includes(String(x.status||'').toLowerCase())).length,completed:inspections.filter(x=>['completed','passed'].includes(String(x.status||'').toLowerCase())).length};
+  const serviceRows=serviceInfo.map(svc=>{const list=r.filter(x=>x.type===svc.id);return '<tr><td><button class="action" onclick="activeTab=\'service-'+svc.id+'\';renderDash()">'+esc(svc.name)+'</button></td><td>'+list.length+'</td>'+allStatuses.map(st=>'<td>'+countStatus(list,st)+'</td>').join('')+'</tr>';}).join('');
+  const upcomingTable=upcoming.length?'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Hostel</th><th>Unit</th><th>Inspector</th><th>Status</th></tr></thead><tbody>'+upcoming.map(x=>'<tr><td>'+esc(x.inspection_date)+'</td><td>'+esc(x.hostel_name)+'</td><td>'+esc(x.unit_number)+'</td><td>'+esc(x.inspector_name)+'</td><td>'+esc(x.status)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No upcoming inspections planned yet. Open Inspections to schedule one.</div>';
+  content='<div class="stats"><div class="stat"><b>'+r.length+'</b><span>Total applications</span></div><div class="stat"><b>'+pending+'</b><span>Pending review</span></div><div class="stat"><b>'+approved+'</b><span>Approved</span></div><div class="stat"><b>'+maint+'</b><span>Open maintenance cases</span></div></div>'+
+  '<div class="section-head"><h2>Service dashboards – application status</h2><button class="action" onclick="activeTab=\'applications\';renderDash()">All applications</button></div>'+
+  '<div class="table-wrap service-summary-wrap"><table><thead><tr><th>Service</th><th>Total</th>'+allStatuses.map(st=>'<th>'+esc(st)+'</th>').join('')+'</tr></thead><tbody>'+serviceRows+'</tbody></table></div>'+
+  '<div class="section-head"><h2>Inspection planning</h2><button class="action" onclick="activeTab=\'inspections\';renderDash()">Open inspection calendar</button></div>'+
+  '<div class="stats inspection-summary-stats"><div class="stat"><b>'+inspectionCounts.total+'</b><span>Total inspections</span></div><div class="stat"><b>'+inspectionCounts.planned+'</b><span>Planned / upcoming</span></div><div class="stat"><b>'+inspectionCounts.inProgress+'</b><span>In progress</span></div><div class="stat"><b>'+inspectionCounts.followUp+'</b><span>Follow-up / failed</span></div><div class="stat"><b>'+inspectionCounts.completed+'</b><span>Completed / passed</span></div></div>'+
+  '<h3>Upcoming planned inspections</h3>'+upcomingTable+
+  '<div class="section-head"><h2>Recent submissions</h2><button class="action" onclick="activeTab=\'applications\';renderDash()">View all</button></div>'+table(r.slice(0,8));
+ }
  else if(activeTab==='applications'||activeTab==='maintenance'){const list=activeTab==='maintenance'?r.filter(x=>x.type==='maintenance'):r;content='<div class="section-head"><h2>'+list.length+' records</h2></div>'+table(list);}
  else if(activeTab.startsWith('service-')){
   const serviceType=activeTab.slice(8);
   const list=r.filter(x=>x.type===serviceType);
-  content='<div class="section-head"><h2>'+list.length+' applications</h2></div>'+table(list);
+  content='<div class="section-head"><h2>'+esc(serviceInfo.find(x=>x.id===serviceType)?.name||'Service')+' – '+list.length+' applications</h2></div>'+statusCards(list)+table(list);
  }
  else if(activeTab==='students'){
   const {data:profiles,error}=await db.from('profiles').select('full_name,email,role,created_at').order('created_at',{ascending:false});
