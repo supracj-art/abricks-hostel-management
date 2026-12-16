@@ -127,7 +127,7 @@ renderDash=async function(){
  const statuses=['Scheduled','In Progress','Passed','Failed','Follow-up Required','Completed'];
  const statusValue=v=>({'Scheduled':'scheduled','In Progress':'in_progress','Passed':'passed','Failed':'failed','Follow-up Required':'follow_up','Completed':'completed'}[v]||v);
  const statusLabel=v=>({'pending':'Scheduled','scheduled':'Scheduled','in_progress':'In Progress','passed':'Passed','failed':'Failed','follow_up':'Follow-up Required','completed':'Completed'}[v]||v);
- content='<div class="inspection-toolbar"><div><h2>Inspection register</h2><p class="muted">Schedule, record and track hostel room inspections.</p></div><span class="inspection-count">'+inspections.length+' records</span></div>'+
+ content='<div class="inspection-toolbar"><div><h2>Inspection register</h2><p class="muted">Schedule, record and track hostel room inspections.</p></div><div class="inspection-toolbar-actions"><span class="inspection-count">'+inspections.length+' records</span><button type="button" class="primary" onclick="exportInspectionWorkbook()">Download Inspection Excel</button></div></div>'+
  (inspectionError?'<div class="notice">Unable to load inspections: '+esc(inspectionError.message)+'</div>':'')+
  '<form id="newInspectionForm" class="panel inspection-form"><h3>New Inspection</h3><div class="inspection-form-grid">'+
  '<label>Inspection date<input name="inspection_date" type="date" required value="'+new Date().toLocaleDateString('en-CA')+'"></label>'+
@@ -159,6 +159,27 @@ renderDash=async function(){
    toast('Inspection saved successfully.');await renderDash();
   };
  }
+};
+window.exportInspectionWorkbook=async function(){
+ if(!window.XLSX){toast('Excel library unavailable. Check your internet connection.');return;}
+ const button=document.querySelector('[onclick="exportInspectionWorkbook()"]');
+ if(button){button.disabled=true;button.textContent='Preparing Excel…';}
+ try{
+  const {data:rows,error}=await db.from('hostel_inspections').select('*').order('inspection_date',{ascending:false}).order('created_at',{ascending:false});
+  if(error)throw error;
+  const records=rows||[];
+  const wb=XLSX.utils.book_new();
+  const addSheet=(name,data)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data.length?data:[{Information:'No inspection records available'}]),name);
+  addSheet('Inspection Summary',records.map(x=>({
+   'Inspection Date':x.inspection_date,'Hostel / Building':x.hostel_name,'Room / Unit':x.unit_number,'Inspector':x.inspector_name,'Inspection Status':x.status,
+   'Cleanliness Condition':x.cleanliness_status,'Cleanliness Notes':x.cleanliness_notes,'Maintenance Condition':x.maintenance_status,'Maintenance Notes':x.maintenance_notes,'Additional Remarks':x.findings,'Created At':x.created_at
+  })));
+  addSheet('Cleanliness Checks',records.map(x=>({'Inspection Date':x.inspection_date,'Hostel / Building':x.hostel_name,'Room / Unit':x.unit_number,'Inspector':x.inspector_name,'Condition':x.cleanliness_status,'Findings / Notes':x.cleanliness_notes})));
+  addSheet('Maintenance Checks',records.map(x=>({'Inspection Date':x.inspection_date,'Hostel / Building':x.hostel_name,'Room / Unit':x.unit_number,'Inspector':x.inspector_name,'Condition':x.maintenance_status,'Defects / Repair Notes':x.maintenance_notes})));
+  XLSX.writeFile(wb,'Abricks_Hostel_Inspection_Records.xlsx');
+  toast('Inspection Excel downloaded ('+records.length+' records).');
+ }catch(error){console.error('Inspection export failed:',error);toast('Could not download inspection Excel: '+error.message);}
+ finally{if(button){button.disabled=false;button.textContent='Download Inspection Excel';}}
 };
 window.updateInspectionStatus=async function(id,status){
  const allowed=['Scheduled','In Progress','Passed','Failed','Follow-up Required','Completed'];
