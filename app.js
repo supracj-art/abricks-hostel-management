@@ -117,9 +117,38 @@ renderDash=async function(){
 };
 table=function(list){
  if(!list.length)return '<div class="table-wrap"><div class="empty">No applications have been submitted yet.</div></div>';
- return '<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Student</th><th>Service</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>'+list.map(x=>'<tr><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.data['Student full name']||'—')+'</td><td>'+esc(x.service)+'</td><td>'+new Date(x.submitted).toLocaleDateString()+'</td><td><span class="status">'+esc(x.status)+'</span></td><td><button class="action" onclick="review(\''+esc(x.ref)+'\')">Review</button></td></tr>').join('')+'</tbody></table></div>';
+ return '<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Student</th><th>Service</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>'+list.map(x=>{
+  const files=Array.isArray(x.data && x.data['Supporting file records'])?x.data['Supporting file records']:[];
+  return '<tr><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.data['Student full name']||'—')+'</td><td>'+esc(x.service)+'</td><td>'+new Date(x.submitted).toLocaleDateString()+'</td><td><span class="status">'+esc(x.status)+'</span></td><td><div class="table-actions">'+(files.length?'<button class="action" onclick="viewDocuments(\''+esc(x.ref)+'\')">Documents ('+files.length+')</button>':'<span class="muted">No files</span>')+'<button class="action" onclick="review(\''+esc(x.ref)+'\')">Review</button></div></td></tr>';
+ }).join('')+'</tbody></table></div>';
 };
-window.review=async ref=>{
+window.viewDocuments=async function(ref){
+ const x=sharedRecords.find(a=>a.ref===ref);
+ if(!x){toast('Application not found.');return;}
+ const files=Array.isArray(x.data && x.data['Supporting file records'])?x.data['Supporting file records']:[];
+ if(!files.length){toast('No supporting documents were attached to this application.');return;}
+ let modal=document.getElementById('attachmentModal');
+ if(!modal){modal=document.createElement('div');modal.id='attachmentModal';modal.className='modal';document.body.appendChild(modal);}
+ modal.innerHTML='<div class="modal-content"><div class="modal-header"><div><p class="eyebrow">SUPPORTING DOCUMENTS</p><h2>'+esc(x.ref)+'</h2><p class="muted">'+esc(x.service)+'</p></div><button type="button" class="modal-close" id="closeAttachmentModal" aria-label="Close">×</button></div><div id="attachmentList"><p class="muted">Loading secure document links...</p></div></div>';
+ modal.classList.remove('hidden');
+ document.getElementById('closeAttachmentModal').onclick=()=>modal.classList.add('hidden');
+ modal.onclick=e=>{if(e.target===modal)modal.classList.add('hidden');};
+ const list=document.getElementById('attachmentList');
+ const rows=[];
+ for(const file of files){
+  if(!file || !file.path){rows.push('<div class="receipt"><b>'+esc(file?.name||'Attachment')+'</b><p class="muted">File path is missing from the application record.</p></div>');continue;}
+  const {data,error}=await db.storage.from('hostel-private').createSignedUrl(file.path,600);
+  if(error || !data?.signedUrl){
+   rows.push('<div class="receipt"><b>'+esc(file.name||'Supporting document')+'</b><p class="muted">Could not create a secure viewing link. '+esc(error?.message||'Check staff storage permissions.')+'</p></div>');
+   continue;
+  }
+  const download=await db.storage.from('hostel-private').createSignedUrl(file.path,600,{download:true});
+  const size=file.size?(file.size/1024/1024).toFixed(2)+' MB':'Size unavailable';
+  rows.push('<div class="attachment-row"><div class="attachment-info"><strong>'+esc(file.name||'Supporting document')+'</strong><span>'+esc(file.field||'Supporting document')+' · '+esc(file.contentType||'File')+' · '+size+'</span></div><div class="attachment-actions"><a class="action" href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener noreferrer">View</a>'+(download.data?.signedUrl?'<a class="action" href="'+esc(download.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Download</a>':'')+'</div></div>');
+ }
+ list.innerHTML=rows.join('');
+};
+window.review=window.review=async ref=>{
  const x=sharedRecords.find(a=>a.ref===ref);if(!x)return;
  const choice=prompt('Application '+ref+'\n'+x.service+'\nStudent: '+(x.data['Student full name']||'')+'\nCurrent status: '+x.status+'\n\nEnter status: Approved / Rejected / Further Information Required / In Progress / Completed / On Hold');
  if(!choice)return;
