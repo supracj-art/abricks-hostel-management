@@ -127,8 +127,23 @@ renderDash=async function(){
  const statuses=['Scheduled','In Progress','Passed','Failed','Follow-up Required','Completed'];
  const statusValue=v=>({'Scheduled':'scheduled','In Progress':'in_progress','Passed':'passed','Failed':'failed','Follow-up Required':'follow_up','Completed':'completed'}[v]||v);
  const statusLabel=v=>({'pending':'Scheduled','scheduled':'Scheduled','in_progress':'In Progress','passed':'Passed','failed':'Failed','follow_up':'Follow-up Required','completed':'Completed'}[v]||v);
+ const month=window.inspectionCalendarMonth instanceof Date?new Date(window.inspectionCalendarMonth):new Date();
+ month.setDate(1);
+ const monthTitle=month.toLocaleDateString('en-MY',{month:'long',year:'numeric'});
+ const firstDay=new Date(month.getFullYear(),month.getMonth(),1).getDay();
+ const daysInMonth=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+ const localDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const byDate={};inspections.forEach(x=>{(byDate[x.inspection_date]||(byDate[x.inspection_date]=[])).push(x);});
+ let calendarCells='';
+ for(let blank=0;blank<firstDay;blank++)calendarCells+='<div class="inspection-calendar-empty"></div>';
+ for(let day=1;day<=daysInMonth;day++){
+  const key=localDate(new Date(month.getFullYear(),month.getMonth(),day));
+  const items=byDate[key]||[];
+  calendarCells+='<button type="button" class="inspection-calendar-day'+(items.length?' has-inspections':'')+'" onclick="selectInspectionDate(\''+key+'\')"><span class="calendar-day-number">'+day+'</span>'+(items.length?'<span class="calendar-day-events">'+items.length+' inspection'+(items.length>1?'s':'')+'</span>':'')+'</button>';
+ }
+ const calendarHtml='<section class="panel inspection-calendar-panel"><div class="inspection-calendar-head"><div><h3>Inspection Calendar</h3><p class="muted">Plan inspections in advance. Select a date to start scheduling.</p></div><div class="inspection-calendar-nav"><button type="button" class="action" onclick="changeInspectionMonth(-1)">‹</button><strong>'+monthTitle+'</strong><button type="button" class="action" onclick="changeInspectionMonth(1)">›</button></div></div><div class="inspection-calendar-grid">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="inspection-calendar-weekday">'+d+'</div>').join('')+calendarCells+'</div><div class="inspection-calendar-legend"><span></span> Dates with scheduled or recorded inspections</div></section>';
  content='<div class="inspection-toolbar"><div><h2>Inspection register</h2><p class="muted">Schedule, record and track hostel room inspections.</p></div><div class="inspection-toolbar-actions"><span class="inspection-count">'+inspections.length+' records</span><button type="button" class="primary" onclick="exportInspectionWorkbook()">Download Inspection Excel</button></div></div>'+
- (inspectionError?'<div class="notice">Unable to load inspections: '+esc(inspectionError.message)+'</div>':'')+
+ (inspectionError?'<div class="notice">Unable to load inspections: '+esc(inspectionError.message)+'</div>':'')+calendarHtml+
  '<form id="newInspectionForm" class="panel inspection-form"><h3>New Inspection</h3><div class="inspection-form-grid">'+
  '<label>Inspection date<input name="inspection_date" type="date" required value="'+new Date().toLocaleDateString('en-CA')+'"></label>'+
  '<label>Hostel / building<input name="hostel_name" type="text" required placeholder="e.g. Abadi Indah"></label>'+
@@ -159,6 +174,18 @@ renderDash=async function(){
    toast('Inspection saved successfully.');await renderDash();
   };
  }
+};
+window.changeInspectionMonth=async function(offset){
+ const current=window.inspectionCalendarMonth instanceof Date?new Date(window.inspectionCalendarMonth):new Date();
+ current.setDate(1);current.setMonth(current.getMonth()+offset);window.inspectionCalendarMonth=current;
+ await renderDash();
+};
+window.selectInspectionDate=function(date){
+ const field=document.querySelector('#newInspectionForm [name="inspection_date"]');
+ if(field)field.value=date;
+ const form=document.getElementById('newInspectionForm');
+ if(form)form.scrollIntoView({behavior:'smooth',block:'start'});
+ toast('Inspection date selected: '+date+'. Complete the form to schedule it.');
 };
 window.exportInspectionWorkbook=async function(){
  if(!window.XLSX){toast('Excel library unavailable. Check your internet connection.');return;}
