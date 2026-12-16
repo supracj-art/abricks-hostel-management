@@ -842,6 +842,20 @@ footer span {
     bottom: 14px;
     text-align: center;
   }
+   .hero-mark {
+    width: 120px;
+    height: 120px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: white;
+}
+
+.hero-mark img {
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
 }
 
 /* =========================================
