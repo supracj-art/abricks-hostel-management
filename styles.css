@@ -1385,3 +1385,7 @@ footer span {
 /* STAFF APPLICATION DELETE ACTION */
 .danger-action{color:#a52b2b!important;border-color:#d9a4a4!important;background:#fff7f7!important}
 .danger-action:hover{background:#fce8e8!important}
+
+/* SERVICE-SPECIFIC STAFF SIDEBAR */
+.service-menu-label{margin-top:12px;padding-top:13px;border-top:1px solid var(--line);padding-bottom:5px}
+.service-side{font-size:11px;line-height:1.35;padding:9px 10px;white-space:normal;width:100%;overflow-wrap:anywhere}
