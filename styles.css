@@ -1403,3 +1403,10 @@ footer span {
 .inspection-findings{grid-column:1/-1}
 .inspection-status{max-width:165px;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit}
 @media(max-width:650px){.inspection-form-grid{grid-template-columns:1fr}.inspection-findings{grid-column:auto}.inspection-toolbar{align-items:flex-start;flex-direction:column}}
+
+/* WHOLE-UNIT CLEANLINESS AND MAINTENANCE CHECKS */
+.inspection-subsection{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:16px;background:#fcfbf7;display:grid;grid-template-columns:1fr;gap:12px}
+.inspection-subsection h4{margin:0;color:#806b37;font-size:15px}
+.inspection-subsection p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.inspection-subsection label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.inspection-subsection select,.inspection-subsection textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-weight:400}
