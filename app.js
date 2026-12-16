@@ -37,58 +37,10 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_v0LbBCO0WKWrnOSKEj0oCA_fN9V4wzB
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentUser = null;
 let sharedRecords = [];
-
-const authGate = document.createElement('section');
-authGate.className = 'panel';
-authGate.id = 'studentAuthGate';
-authGate.innerHTML = `
- <div class="panel-head"><div><p class="eyebrow">STUDENT ACCESS</p><h2>Sign in to submit an application</h2></div></div>
- <p class="muted">Use your @sdckl.edu.my college email. Create an account once, then use the same login for future applications.</p>
- <div class="form-grid">
-  <div class="field"><label for="studentName">Full name (for new account)</label><input id="studentName" autocomplete="name"></div>
-  <div class="field"><label for="studentEmail">College email</label><input id="studentEmail" type="email" placeholder="name@sdckl.edu.my" autocomplete="username"></div>
-  <div class="field"><label for="studentPassword">Password</label><input id="studentPassword" type="password" autocomplete="current-password"></div>
- </div>
- <div class="form-actions"><button class="primary" id="studentSignIn">Sign in</button><button class="action" id="studentSignUp">Create student account</button></div>
- <p id="studentAuthMessage" class="muted tiny"></p>`;
-$('#studentPage').insertBefore(authGate, $('#serviceGrid'));
-$('#serviceGrid').classList.add('hidden');
+// Students submit applications directly without creating accounts.
+$('#serviceGrid').classList.remove('hidden');
 $('#applicationPanel').classList.add('hidden');
-
-function studentMessage(msg){$('#studentAuthMessage').textContent=msg;}
-function collegeEmail(email){return /^[^\s@]+@sdckl\.edu\.my$/i.test(email);}
-async function syncStudentSession(){
- const {data:{session}}=await db.auth.getSession();
- currentUser=session?.user||null;
- if(currentUser){
-  authGate.classList.add('hidden');$('#serviceGrid').classList.remove('hidden');
-  const {data:profile}=await db.from('profiles').select('full_name,role').eq('id',currentUser.id).maybeSingle();
-  const welcome=document.getElementById('studentWelcome');
-  if(!welcome){const p=document.createElement('div');p.id='studentWelcome';p.className='notice';p.innerHTML='<b>Signed in</b><span></span><button class="action" id="studentSignOut">Sign out</button>';$('#studentPage').insertBefore(p,$('#serviceGrid'));p.querySelector('span').textContent=currentUser.email; p.querySelector('#studentSignOut').onclick=async()=>{await db.auth.signOut();location.reload();};}
-  else welcome.querySelector('span').textContent=currentUser.email;
- }else{
-  authGate.classList.remove('hidden');$('#serviceGrid').classList.add('hidden');$('#applicationPanel').classList.add('hidden');
-  document.getElementById('studentWelcome')?.remove();
- }
-}
-$('#studentSignIn').onclick=async()=>{
- const email=$('#studentEmail').value.trim().toLowerCase(),password=$('#studentPassword').value;
- if(!collegeEmail(email)){studentMessage('Please use your college email ending @sdckl.edu.my.');return;}
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){studentMessage(error.message);return;} await syncStudentSession();toast('Signed in successfully.');
-};
-$('#studentSignUp').onclick=async()=>{
- const email=$('#studentEmail').value.trim().toLowerCase(),password=$('#studentPassword').value,name=$('#studentName').value.trim();
- if(!collegeEmail(email)){studentMessage('Please use your college email ending @sdckl.edu.my.');return;}
- if(password.length<8){studentMessage('Use a password with at least 8 characters.');return;}
- if(!name){studentMessage('Please enter your full name.');return;}
- const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name}}});
- if(error){studentMessage(error.message);return;}
- if(data.session){await syncStudentSession();studentMessage('Account created and signed in.');}
- else studentMessage('Account created. Check your college email for the confirmation link, then sign in.');
-};
-db.auth.onAuthStateChange(()=>{setTimeout(syncStudentSession,0);});
-syncStudentSession();
+function collegeEmail(email){return /^[^\\s@]+@sdckl\\.edu\\.my$/i.test(email);}
 
 async function loadSharedRecords(){
  const {data,error}=await db.from('applications').select('*').order('submitted_at',{ascending:false});
@@ -99,35 +51,22 @@ async function loadSharedRecords(){
 
 $('#applicationForm').onsubmit=async e=>{
  e.preventDefault();
- if(!currentUser){toast('Please sign in first.');return;}
  const fd=new FormData(e.target),data={},filesToUpload=[];
- for(const [k,v] of fd.entries()){
-  if(v instanceof File){if(v.name)filesToUpload.push({field:k,file:v});}
-  else data[k]=v;
- }
- const email=(currentUser.email||'').toLowerCase();
- if(!collegeEmail(email)){toast('Please sign in with your college email.');return;}
+ for(const [k,v] of fd.entries()){if(v instanceof File){if(v.name)filesToUpload.push({field:k,file:v});}else data[k]=v;}
+ const email=String(data['College email']||'').trim().toLowerCase();
+ if(!collegeEmail(email)){toast('Please enter your college email ending @sdckl.edu.my.');return;}
  if(selectedService==='maintenance'&&!filesToUpload.length){toast('Please attach at least one supporting photo or file.');return;}
  const ref='ABH-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
  const service=services.find(s=>s.id===selectedService);
- const {data:inserted,error}=await db.from('applications').insert({
-  reference_no:ref,user_id:currentUser.id,service_type:selectedService,service_title:service.title,form_data:data
- }).select('id').single();
+ const uploads=filesToUpload.map(item=>{const safeName=item.file.name.replace(/[^a-zA-Z0-9._-]/g,'_');return {...item,path:'public-submissions/'+ref+'/'+Date.now()+'_'+safeName};});
+ data['Supporting file records']=uploads.map(x=>({field:x.field,name:x.file.name,path:x.path,contentType:x.file.type||'application/octet-stream',size:x.file.size}));
+ const {error}=await db.from('applications').insert({reference_no:ref,user_id:null,service_type:selectedService,service_title:service.title,form_data:data});
  if(error){toast('Submission failed: '+error.message);return;}
  let uploadErrors=[];
- for(const item of filesToUpload){
-  const safeName=item.file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const path=currentUser.id+'/'+ref+'/'+Date.now()+'_'+safeName;
-  const {error:upErr}=await db.storage.from('hostel-private').upload(path,item.file,{contentType:item.file.type||'application/octet-stream',upsert:false});
-  if(upErr){uploadErrors.push(item.file.name+': '+upErr.message);continue;}
-  const {error:metaErr}=await db.from('application_attachments').insert({
-   application_id:inserted.id,uploaded_by:currentUser.id,object_path:path,original_filename:item.file.name,content_type:item.file.type,file_size:item.file.size
-  });
-  if(metaErr)uploadErrors.push(item.file.name+': '+metaErr.message);
- }
+ for(const item of uploads){const {error:upErr}=await db.storage.from('hostel-private').upload(item.path,item.file,{contentType:item.file.type||'application/octet-stream',upsert:false});if(upErr)uploadErrors.push(item.file.name+': '+upErr.message);}
  await loadSharedRecords();
  $('#applicationForm').classList.add('hidden');$('#receipt').classList.remove('hidden');
- $('#receipt').innerHTML='<b>Application submitted</b><p>Your reference number is <strong>'+esc(ref)+'</strong>.</p><p>Status: Pending Review</p><p>It has been saved to the shared Hostel Management database. Keep this reference number.</p>'+(uploadErrors.length?'<p>Some attachments need attention: '+esc(uploadErrors.join('; '))+'</p>':'');
+ $('#receipt').innerHTML='<b>Application submitted</b><p>Your reference number is <strong>'+esc(ref)+'</strong>.</p><p>Status: Pending Review</p><p>Your application has been sent to Hostel Management. Keep this reference number.</p>'+(uploadErrors.length?'<p>Some attachments need attention: '+esc(uploadErrors.join('; '))+'</p>':'');
  toast(uploadErrors.length?'Application saved; some attachments failed.':'Application submitted successfully.');
 };
 
@@ -158,7 +97,7 @@ renderDash=async function(){
  else if(activeTab==='applications'||activeTab==='maintenance'){const list=activeTab==='maintenance'?r.filter(x=>x.type==='maintenance'):r;content='<div class="section-head"><h2>'+list.length+' records</h2></div>'+table(list);}
  else if(activeTab==='students'){
   const {data:profiles,error}=await db.from('profiles').select('full_name,email,role,created_at').order('created_at',{ascending:false});
-  content='<div class="section-head"><h2>Registered student accounts</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Registered</th></tr></thead><tbody>'+(profiles||[]).map(p=>'<tr><td>'+esc(p.full_name||'—')+'</td><td>'+esc(p.email||'—')+'</td><td>'+esc(p.role)+'</td><td>'+new Date(p.created_at).toLocaleDateString()+'</td></tr>').join('')+'</tbody></table></div>';
+  content='<div class="section-head"><h2>Students from applications</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Registered</th></tr></thead><tbody>'+(profiles||[]).map(p=>'<tr><td>'+esc(p.full_name||'—')+'</td><td>'+esc(p.email||'—')+'</td><td>'+esc(p.role)+'</td><td>'+new Date(p.created_at).toLocaleDateString()+'</td></tr>').join('')+'</tbody></table></div>';
   if(error)content+='<p class="muted">'+esc(error.message)+'</p>';
  }else if(activeTab==='inspections')content='<div class="notice"><b>Inspection register</b><span>Inspection scheduling is not yet connected.</span></div>';
  else content='<div class="panel"><h2>Export application data</h2><p class="muted">Download a workbook of the shared applications currently stored in Supabase.</p><button class="primary" onclick="exportWorkbook()">Download Excel workbook</button></div>';
