@@ -1316,3 +1316,45 @@ footer span {
     border: 1px solid #cccccc;
   }
 }
+
+
+/* STAFF SUPPORTING DOCUMENT VIEWER */
+.attachment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.attachment-row:last-child { border-bottom: 0; }
+.attachment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.attachment-info strong {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.attachment-info span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.attachment-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.attachment-actions a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+@media (max-width: 560px) {
+  .attachment-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
