@@ -119,9 +119,42 @@ table=function(list){
  if(!list.length)return '<div class="table-wrap"><div class="empty">No applications have been submitted yet.</div></div>';
  return '<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Student</th><th>Service</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>'+list.map(x=>{
   const files=Array.isArray(x.data && x.data['Supporting file records'])?x.data['Supporting file records']:[];
-  return '<tr><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.data['Student full name']||'—')+'</td><td>'+esc(x.service)+'</td><td>'+new Date(x.submitted).toLocaleDateString()+'</td><td><span class="status">'+esc(x.status)+'</span></td><td><div class="table-actions">'+(files.length?'<button class="action" onclick="viewDocuments(\''+esc(x.ref)+'\')">Documents ('+files.length+')</button>':'<span class="muted">No files</span>')+'<button class="action" onclick="review(\''+esc(x.ref)+'\')">Review</button></div></td></tr>';
+  return '<tr><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.data['Student full name']||'—')+'</td><td>'+esc(x.service)+'</td><td>'+new Date(x.submitted).toLocaleDateString()+'</td><td><span class="status">'+esc(x.status)+'</span></td><td><div class="table-actions">'+'<button class="action" onclick="viewApplicationDetails(&quot;'+esc(x.ref)+'&quot;)">View Details</button>'+(files.length?'<button class="action" onclick="viewDocuments(\''+esc(x.ref)+'\')">Documents ('+files.length+')</button>':'<span class="muted">No files</span>')+'<button class="action" onclick="review(\''+esc(x.ref)+'\')">Review</button></div></td></tr>';
  }).join('')+'</tbody></table></div>';
 };
+
+window.viewApplicationDetails=async function(ref){
+ const x=sharedRecords.find(a=>a.ref===ref);
+ if(!x){toast('Application not found.');return;}
+ const data=x.data||{};
+ const files=Array.isArray(data['Supporting file records'])?data['Supporting file records']:[];
+ const safeValue=value=>{if(value===null||value===undefined||value==='')return '—';if(typeof value==='object')return JSON.stringify(value,null,2);return String(value);};
+ const fields=Object.entries(data).filter(([key])=>key!=='Supporting file records').map(([key,value])=>'<div class="detail-field"><span>'+esc(key)+'</span><div>'+esc(safeValue(value))+'</div></div>').join('');
+ let modal=document.getElementById('applicationDetailModal');
+ if(!modal){modal=document.createElement('div');modal.id='applicationDetailModal';modal.className='modal';document.body.appendChild(modal);}
+ modal.innerHTML='<div class="modal-content application-detail-content"><div class="modal-header"><div><p class="eyebrow">APPLICATION DETAILS</p><h2>'+esc(x.ref)+'</h2><p class="muted">'+esc(x.service)+' · '+esc(new Date(x.submitted).toLocaleString())+'</p></div><button type="button" class="modal-close" id="closeApplicationDetail">×</button></div><div class="detail-summary"><div><span>Student</span><strong>'+esc(data['Student full name']||'—')+'</strong></div><div><span>Student ID</span><strong>'+esc(data['Student ID']||'—')+'</strong></div><div><span>Current status</span><strong>'+esc(x.status)+'</strong></div></div><h3>Submitted information</h3><div class="detail-grid">'+(fields||'<p class="muted">No additional information was submitted.</p>')+'</div><h3>Supporting documents ('+files.length+')</h3><div id="detailDocuments">'+(files.length?'<p class="muted">Loading secure document links…</p>':'<p class="muted">No supporting documents attached.</p>')+'</div><h3>Staff review</h3><div class="detail-review"><label for="detailStatus">Application status</label><select id="detailStatus"><option>Pending Review</option><option>Approved</option><option>Rejected</option><option>Further Information Required</option><option>In Progress</option><option>Completed</option><option>On Hold</option><option>Acknowledged</option></select><label for="detailRemarks">Staff remarks</label><textarea id="detailRemarks" rows="3" placeholder="Enter staff remarks…"></textarea><button type="button" class="primary" id="saveApplicationReview">Save Review</button></div></div>';
+ modal.classList.remove('hidden');
+ document.getElementById('closeApplicationDetail').onclick=()=>modal.classList.add('hidden');
+ modal.onclick=e=>{if(e.target===modal)modal.classList.add('hidden');};
+ document.getElementById('detailStatus').value=x.status;
+ document.getElementById('detailRemarks').value=x.notes||'';
+ document.getElementById('saveApplicationReview').onclick=async()=>{
+  const button=document.getElementById('saveApplicationReview'),status=document.getElementById('detailStatus').value,remarks=document.getElementById('detailRemarks').value.trim();
+  button.disabled=true;button.textContent='Saving…';
+  const {error}=await db.from('applications').update({status,staff_remarks:remarks,updated_at:new Date().toISOString()}).eq('id',x.id);
+  button.disabled=false;button.textContent='Save Review';
+  if(error){toast('Update failed: '+error.message);return;}
+  modal.classList.add('hidden');await loadSharedRecords();await renderDash();toast('Application review saved.');
+ };
+ const docBox=document.getElementById('detailDocuments');
+ for(const file of files){
+  if(!file||!file.path)continue;
+  const {data:link,error}=await db.storage.from('hostel-private').createSignedUrl(file.path,600);
+  if(error||!link?.signedUrl){docBox.insertAdjacentHTML('beforeend','<p class="muted">'+esc(file.name||'Document')+': '+esc(error?.message||'Secure link unavailable. Check staff storage permissions.')+'</p>');continue;}
+  docBox.insertAdjacentHTML('beforeend','<div class="attachment-row"><div class="attachment-info"><strong>'+esc(file.name||'Supporting document')+'</strong><span>'+esc(file.field||'Attachment')+' · '+esc(file.contentType||'File')+'</span></div><div class="attachment-actions"><a class="action" href="'+esc(link.signedUrl)+'" target="_blank" rel="noopener noreferrer">View</a></div></div>');
+ }
+};
+
 window.viewDocuments=async function(ref){
  const x=sharedRecords.find(a=>a.ref===ref);
  if(!x){toast('Application not found.');return;}
