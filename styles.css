@@ -1,32 +1,29 @@
 
 /* =====================================================
    ABRICKS COLLEGE HOSTEL MANAGEMENT PORTAL
-   GOLD & WHITE THEME
+   GOLD & WHITE DESIGN
 ===================================================== */
 
 :root {
-  --gold: #c49a3a;
-  --gold-dark: #9f7725;
-  --gold-light: #f5e8c5;
-  --gold-soft: #fbf7ed;
+  --gold: #c4a45e;
+  --gold-dark: #9f813e;
+  --gold-light: #f5efdf;
+  --gold-soft: #f7f4eb;
 
   --white: #ffffff;
   --background: #faf9f6;
   --surface: #ffffff;
 
-  --text: #252525;
-  --muted: #777777;
-  --line: #e7e3d9;
+  --text: #292929;
+  --muted: #85837d;
+  --line: #e6e2d8;
 
   --success: #23865b;
   --success-bg: #eaf7ef;
-
   --warning: #b7791f;
   --warning-bg: #fff5df;
-
   --danger: #c0392b;
   --danger-bg: #fdecea;
-
   --info: #2874a6;
   --info-bg: #eaf3fa;
 
@@ -93,7 +90,7 @@ img {
 }
 
 /* =====================================================
-   HEADER / TOPBAR
+   HEADER
 ===================================================== */
 
 .topbar {
@@ -163,15 +160,12 @@ img {
   align-items: center;
   justify-content: center;
   gap: 8px;
-
   padding: 11px 19px;
   border: 1px solid transparent;
   border-radius: 9px;
-
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-
   transition: 0.2s ease;
 }
 
@@ -188,7 +182,6 @@ img {
 .btn-secondary {
   background: var(--gold-soft);
   color: #806a38;
-  border-color: transparent;
 }
 
 .btn-secondary:hover {
@@ -227,13 +220,14 @@ button:disabled {
 
 /* =====================================================
    HERO SECTION
-   Screenshot-style alignment
+   MATCHES THE PROVIDED SCREENSHOT
 ===================================================== */
 
 .hero {
   width: min(1200px, 92%);
+  min-height: 232px;
   margin: 34px auto 30px;
-  padding: 38px 48px;
+  padding: 38px 47px;
 
   background: var(--white);
   border: 1px solid var(--line);
@@ -245,32 +239,19 @@ button:disabled {
 .hero-inner {
   width: 100%;
   min-height: 155px;
-
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0;
-
+  justify-content: space-between;
+  gap: 35px;
   padding: 0;
   margin: 0;
 }
 
 .hero-content {
-  width: 100%;
-  max-width: 700px;
   flex: 1 1 auto;
   min-width: 0;
+  max-width: 700px;
   text-align: left;
-}
-
-/* Hide the AB placeholder/logo on the right */
-
-.hero-mark {
-  display: none !important;
-}
-
-.hero-mark img {
-  display: none !important;
 }
 
 .hero-content h1 {
@@ -287,7 +268,7 @@ button:disabled {
 
 .hero-content p {
   max-width: 600px;
-  color: #777777;
+  color: #85837d;
   font-size: 15px;
   line-height: 1.7;
   margin-bottom: 0;
@@ -298,6 +279,47 @@ button:disabled {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 22px;
+}
+
+/* AB CIRCLE ON THE RIGHT */
+
+.hero-mark {
+  flex: 0 0 120px;
+  width: 120px;
+  height: 120px;
+  margin: 0 0 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+
+  color: var(--gold);
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 1;
+
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.hero-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* If AB is created using a text element */
+
+.hero-mark span {
+  color: var(--gold);
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 1;
 }
 
 /* =====================================================
@@ -411,11 +433,9 @@ main {
   border-radius: 12px;
   background: var(--gold-soft);
   color: var(--gold-dark);
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   font-size: 23px;
   margin-bottom: 16px;
 }
@@ -495,14 +515,11 @@ main {
 .form-group textarea {
   width: 100%;
   padding: 12px 14px;
-
   border: 1px solid #dedbd3;
   border-radius: 8px;
-
   background: var(--white);
   color: var(--text);
   outline: none;
-
   transition: 0.2s ease;
 }
 
@@ -888,11 +905,9 @@ tbody tr:last-child td {
   inset: 0;
   z-index: 1000;
   background: rgba(0, 0, 0, 0.55);
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 20px;
 }
 
@@ -901,11 +916,9 @@ tbody tr:last-child td {
   max-width: 650px;
   max-height: 90vh;
   overflow-y: auto;
-
   background: var(--white);
   border-radius: 15px;
   padding: 28px;
-
   box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
 }
 
@@ -944,17 +957,13 @@ tbody tr:last-child td {
   right: 22px;
   bottom: 22px;
   z-index: 2000;
-
   max-width: 350px;
   padding: 14px 20px;
-
   border-radius: 9px;
   background: #292929;
   color: var(--white);
-
   font-size: 13px;
   box-shadow: var(--shadow);
-
   animation: toastSlide 0.3s ease;
 }
 
@@ -1016,7 +1025,6 @@ tbody tr:last-child td {
 .footer-inner {
   width: min(1200px, 92%);
   margin: auto;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1055,6 +1063,13 @@ tbody tr:last-child td {
 
   .hero {
     padding: 32px;
+  }
+
+  .hero-mark {
+    flex-basis: 105px;
+    width: 105px;
+    height: 105px;
+    font-size: 48px;
   }
 }
 
@@ -1108,36 +1123,38 @@ tbody tr:last-child td {
 
   .hero {
     width: 94%;
+    min-height: auto;
     margin: 20px auto;
-    padding: 30px 23px;
+    padding: 28px 22px;
     border-radius: 15px;
   }
 
   .hero-inner {
     min-height: auto;
-    display: block;
-    padding: 0;
+    gap: 18px;
   }
 
   .hero-content {
-    width: 100%;
     max-width: 100%;
-    text-align: left;
   }
 
   .hero-content h1 {
     font-size: 25px;
-    line-height: 1.3;
-    margin-bottom: 13px;
   }
 
   .hero-content p {
     font-size: 14px;
-    line-height: 1.7;
   }
 
-  .hero-actions {
-    justify-content: flex-start;
+  .hero-mark {
+    flex-basis: 75px;
+    width: 75px;
+    height: 75px;
+    font-size: 35px;
+  }
+
+  .hero-mark span {
+    font-size: 35px;
   }
 
   main {
@@ -1269,11 +1286,22 @@ tbody tr:last-child td {
   }
 
   .hero {
-    padding: 25px 18px;
+    padding: 23px 17px;
   }
 
   .hero-content h1 {
-    font-size: 23px;
+    font-size: 22px;
+  }
+
+  .hero-mark {
+    flex-basis: 65px;
+    width: 65px;
+    height: 65px;
+    font-size: 30px;
+  }
+
+  .hero-mark span {
+    font-size: 30px;
   }
 
   .stats-grid {
