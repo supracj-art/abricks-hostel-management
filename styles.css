@@ -1410,3 +1410,6 @@ footer span {
 .inspection-subsection p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .inspection-subsection label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 .inspection-subsection select,.inspection-subsection textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-weight:400}
+
+.inspection-toolbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inspection-toolbar-actions .primary{white-space:nowrap}
