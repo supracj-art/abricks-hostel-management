@@ -149,11 +149,11 @@ renderDash=async function(){
   if(form)form.onsubmit=async e=>{
    e.preventDefault();
    const fd=new FormData(form);
-   const payload={inspection_date:fd.get('inspection_date'),hostel_name:String(fd.get('hostel_name')).trim(),unit_number:String(fd.get('unit_number')).trim(),inspector_name:String(fd.get('inspector_name')).trim(),findings:String(fd.get('findings')||'').trim(),status:statusValue(fd.get('status')),created_by:currentUser?.id||null};
+   const payload={inspection_date:fd.get('inspection_date'),hostel_name:String(fd.get('hostel_name')).trim(),unit_number:String(fd.get('unit_number')).trim(),inspector_name:String(fd.get('inspector_name')).trim(),findings:String(fd.get('findings')||'').trim(),status:({'Scheduled':'scheduled','In Progress':'in_progress','Passed':'passed','Failed':'failed','Follow-up Required':'follow_up','Completed':'completed'}[fd.get('status')]||'pending'),created_by:currentUser?.id||null};
    const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Saving…';
    const {error}=await db.from('hostel_inspections').insert(payload);
    button.disabled=false;button.textContent='Save Inspection';
-   if(error){toast('Could not save inspection: '+error.message);return;}
+   if(error){console.error('Inspection insert failed:',error);toast('Could not save inspection: '+error.message);return;}
    toast('Inspection saved successfully.');await renderDash();
   };
  }
