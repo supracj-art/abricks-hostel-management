@@ -35,6 +35,21 @@ renderServices();
 const SUPABASE_URL = "https://ewbqnuxkracaoolwdmpx.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_v0LbBCO0WKWrnOSKEj0oCA_fN9V4wzB";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+$('#statusCheckForm').onsubmit=async e=>{
+ e.preventDefault();
+ const reference=$('#statusReference').value.trim().toUpperCase();
+ const studentId=$('#statusStudentId').value.trim();
+ const result=$('#statusResult');
+ result.classList.remove('hidden');
+ result.textContent='Checking your application...';
+ const {data,error}=await db.rpc('check_hostel_application_status',{p_reference:reference,p_student_id:studentId});
+ if(error){result.textContent='Unable to check status right now. Please try again later.';return;}
+ if(!data||!data.length){result.textContent='No matching application found. Please check your reference number and Student ID.';return;}
+ const item=data[0];
+ result.innerHTML='<b>Application found</b><p><strong>Reference:</strong> '+esc(item.reference_no)+'</p><p><strong>Service:</strong> '+esc(item.service_title)+'</p><p><strong>Current status:</strong> <span class="status">'+esc(item.status)+'</span></p><p><strong>Submitted:</strong> '+new Date(item.submitted_at).toLocaleString()+'</p><p><strong>Last updated:</strong> '+new Date(item.updated_at).toLocaleString()+'</p>';
+};
+
 let currentUser = null;
 let sharedRecords = [];
 // Students submit applications directly without creating accounts.
