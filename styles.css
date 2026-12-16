@@ -1375,3 +1375,9 @@ footer span {
 .detail-review select,.detail-review textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit}
 .detail-review .primary{justify-self:start;margin-top:5px}
 @media(max-width:600px){.detail-summary,.detail-grid{grid-template-columns:1fr}.application-detail-content{padding:18px}}
+
+
+/* STAFF REMARKS IN STUDENT STATUS CHECK */
+.student-staff-remarks{margin-top:16px;padding:14px 16px;border:1px solid #c8b77f;border-left:4px solid #b2934c;border-radius:9px;background:#fffdf6}
+.student-staff-remarks strong{display:block;margin-bottom:6px;color:#715d2d}
+.student-staff-remarks p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
