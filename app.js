@@ -47,7 +47,7 @@ $('#statusCheckForm').onsubmit=async e=>{
  if(error){result.textContent='Unable to check status right now. Please try again later.';return;}
  if(!data||!data.length){result.textContent='No matching application found. Please check your reference number and Student ID.';return;}
  const item=data[0];
- result.innerHTML='<b>Application found</b><p><strong>Reference:</strong> '+esc(item.reference_no)+'</p><p><strong>Service:</strong> '+esc(item.service_title)+'</p><p><strong>Current status:</strong> <span class="status">'+esc(item.status)+'</span></p><p><strong>Submitted:</strong> '+new Date(item.submitted_at).toLocaleString()+'</p><p><strong>Last updated:</strong> '+new Date(item.updated_at).toLocaleString()+'</p>';
+ result.innerHTML='<b>Application found</b><p><strong>Reference:</strong> '+esc(item.reference_no)+'</p><p><strong>Service:</strong> '+esc(item.service_title)+'</p><p><strong>Current status:</strong> <span class="status">'+esc(item.status)+'</span></p><p><strong>Submitted:</strong> '+new Date(item.submitted_at).toLocaleString()+'</p><p><strong>Last updated:</strong> '+new Date(item.updated_at).toLocaleString()+'</p><div class="student-staff-remarks"><strong>Staff Remarks</strong><p>'+esc(item.staff_remarks||'No remarks from staff yet.')+'</p></div>';
 };
 
 let currentUser = null;
