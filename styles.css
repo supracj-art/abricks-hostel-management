@@ -1,9 +1,8 @@
 
-/* ==========================================
-   ABRICKS COLLEGE
-   HOSTEL MANAGEMENT PORTAL
+/* =====================================================
+   ABRICKS COLLEGE HOSTEL MANAGEMENT PORTAL
    GOLD & WHITE THEME
-========================================== */
+===================================================== */
 
 :root {
   --gold: #b69a59;
@@ -34,9 +33,9 @@
   --radius: 14px;
 }
 
-/* ==========================================
+/* =====================================================
    RESET
-========================================== */
+===================================================== */
 
 * {
   margin: 0;
@@ -87,12 +86,13 @@ img {
   font-size: 11px;
 }
 
-/* ==========================================
+/* =====================================================
    HEADER
-========================================== */
+===================================================== */
 
 .topbar {
   width: 100%;
+  min-height: 82px;
   background: var(--white);
   border-bottom: 1px solid var(--line);
   position: relative;
@@ -100,68 +100,81 @@ img {
 }
 
 .topbar-inner {
-  width: min(1200px, 92%);
+  width: 92%;
+  max-width: 1600px;
   min-height: 82px;
-  margin: auto;
+  margin: 0 auto;
+  padding: 0 10px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 25px;
 }
 
-/* BRAND */
+/* COLLEGE BRAND */
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 13px;
-  min-width: 0;
+  justify-content: flex-start;
+  gap: 24px;
+  flex-shrink: 0;
 }
 
-/* Actual Abricks logo */
+/* ACTUAL ABRICKS LOGO */
 
 .brand img {
-  display: block;
-  width: 38px;
-  height: 45px;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+
+  width: 48px;
+  height: 55px;
+
   object-fit: contain;
+  object-position: center;
+
   flex-shrink: 0;
+  margin: 0;
 }
 
 .brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.3;
+  justify-content: center;
+  line-height: 1.35;
 }
 
 .brand-text small {
   color: var(--gold);
   font-size: 10px;
-  letter-spacing: 2px;
   font-weight: 800;
+  letter-spacing: 2px;
 }
 
 .brand-text strong {
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
-/* NAVIGATION */
+/* TOP NAVIGATION */
 
 .topbar-nav {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
 .navbtn {
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
-  padding: 10px 15px;
+
+  padding: 11px 15px;
   border-radius: 9px;
+
   font-size: 14px;
   transition: 0.2s ease;
 }
@@ -177,12 +190,13 @@ img {
   font-weight: 700;
 }
 
-/* ==========================================
-   MAIN LAYOUT
-========================================== */
+/* =====================================================
+   MAIN
+===================================================== */
 
 main {
-  width: min(1200px, 92%);
+  width: 92%;
+  max-width: 1200px;
   margin: 34px auto 60px;
 }
 
@@ -190,10 +204,9 @@ main {
   min-height: 70vh;
 }
 
-/* ==========================================
+/* =====================================================
    HERO SECTION
-   EXACT SCREENSHOT-STYLE ALIGNMENT
-========================================== */
+===================================================== */
 
 .hero {
   width: 100%;
@@ -243,7 +256,7 @@ main {
   line-height: 1.7;
 }
 
-/* AB CIRCLE — CSS TEXT ONLY */
+/* AB CIRCLE — NO IMAGE */
 
 .hero-mark {
   width: 120px;
@@ -276,16 +289,16 @@ main {
   margin-top: 5px;
 }
 
-/* No image inside hero */
+/* NO PICTURES IN HERO */
 
 .hero img,
 .hero picture {
   display: none !important;
 }
 
-/* ==========================================
+/* =====================================================
    NOTICE
-========================================== */
+===================================================== */
 
 .notice {
   display: flex;
@@ -311,9 +324,9 @@ main {
   font-size: 14px;
 }
 
-/* ==========================================
-   PANELS AND CARDS
-========================================== */
+/* =====================================================
+   PANELS
+===================================================== */
 
 .panel,
 .card {
@@ -345,9 +358,9 @@ main {
   font-size: 14px;
 }
 
-/* ==========================================
+/* =====================================================
    SERVICE GRID
-========================================== */
+===================================================== */
 
 .service-grid {
   display: grid;
@@ -402,9 +415,9 @@ main {
   line-height: 1.6;
 }
 
-/* ==========================================
-   FORM LAYOUT
-========================================== */
+/* =====================================================
+   FORMS
+===================================================== */
 
 .form-grid {
   display: grid;
@@ -475,9 +488,9 @@ input[type="file"] {
   color: var(--danger);
 }
 
-/* ==========================================
+/* =====================================================
    BUTTONS
-========================================== */
+===================================================== */
 
 .primary {
   display: inline-flex;
@@ -565,24 +578,9 @@ button:disabled {
   width: 100%;
 }
 
-/* ==========================================
-   STATUS CHECK
-========================================== */
-
-.status-section {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 25px;
-}
-
-.status-result {
-  margin-top: 20px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  background: var(--gold-soft);
-  border-radius: 10px;
-}
+/* =====================================================
+   RECEIPT AND STATUS
+===================================================== */
 
 .receipt {
   background: var(--gold-soft);
@@ -608,8 +606,6 @@ button:disabled {
   font-weight: 700;
   margin: 12px 0;
 }
-
-/* STATUS BADGES */
 
 .status-badge {
   display: inline-flex;
@@ -641,9 +637,9 @@ button:disabled {
   color: var(--info);
 }
 
-/* ==========================================
+/* =====================================================
    ADMIN LOGIN
-========================================== */
+===================================================== */
 
 .login-wrap {
   min-height: 70vh;
@@ -685,9 +681,9 @@ button:disabled {
   margin-top: 14px;
 }
 
-/* ==========================================
+/* =====================================================
    DASHBOARD
-========================================== */
+===================================================== */
 
 .dashboard {
   display: grid;
@@ -774,9 +770,9 @@ button:disabled {
   font-weight: 800;
 }
 
-/* ==========================================
+/* =====================================================
    DASHBOARD TABS
-========================================== */
+===================================================== */
 
 .dashboard-tabs {
   display: flex;
@@ -809,9 +805,9 @@ button:disabled {
   color: var(--white);
 }
 
-/* ==========================================
+/* =====================================================
    DASHBOARD STATISTICS
-========================================== */
+===================================================== */
 
 .stats-grid,
 .stats {
@@ -844,9 +840,9 @@ button:disabled {
   font-weight: 700;
 }
 
-/* ==========================================
+/* =====================================================
    TABLES
-========================================== */
+===================================================== */
 
 .table-wrapper,
 .table-wrap {
@@ -903,9 +899,9 @@ tbody tr:last-child td {
   font-size: 12px;
 }
 
-/* ==========================================
+/* =====================================================
    FILTERS
-========================================== */
+===================================================== */
 
 .filter-bar {
   display: flex;
@@ -920,9 +916,9 @@ tbody tr:last-child td {
   min-width: 180px;
 }
 
-/* ==========================================
+/* =====================================================
    MODAL
-========================================== */
+===================================================== */
 
 .modal {
   position: fixed;
@@ -972,9 +968,9 @@ tbody tr:last-child td {
   font-size: 20px;
 }
 
-/* ==========================================
+/* =====================================================
    EMPTY STATES
-========================================== */
+===================================================== */
 
 .empty-state {
   text-align: center;
@@ -987,9 +983,9 @@ tbody tr:last-child td {
   margin-bottom: 7px;
 }
 
-/* ==========================================
+/* =====================================================
    TOAST
-========================================== */
+===================================================== */
 
 .toast {
   position: fixed;
@@ -1020,9 +1016,9 @@ tbody tr:last-child td {
   background: var(--warning);
 }
 
-/* ==========================================
+/* =====================================================
    FOOTER
-========================================== */
+===================================================== */
 
 footer {
   background: var(--white);
@@ -1040,9 +1036,9 @@ footer span {
   padding: 0 7px;
 }
 
-/* ==========================================
+/* =====================================================
    TABLET RESPONSIVENESS
-========================================== */
+===================================================== */
 
 @media (max-width: 900px) {
 
@@ -1081,15 +1077,11 @@ footer span {
   }
 }
 
-/* ==========================================
+/* =====================================================
    MOBILE RESPONSIVENESS
-========================================== */
+===================================================== */
 
 @media (max-width: 600px) {
-
-  body {
-    font-size: 14px;
-  }
 
   .topbar-inner {
     width: 94%;
@@ -1098,24 +1090,24 @@ footer span {
   }
 
   .brand {
-    gap: 9px;
+    gap: 12px;
   }
 
   .brand img {
-    width: 32px;
-    height: 40px;
+    width: 38px;
+    height: 45px;
   }
 
   .brand-text small {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .brand-text strong {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .topbar-nav {
-    gap: 3px;
+    gap: 4px;
   }
 
   .navbtn {
@@ -1254,9 +1246,9 @@ footer span {
   }
 }
 
-/* ==========================================
+/* =====================================================
    SMALL MOBILE
-========================================== */
+===================================================== */
 
 @media (max-width: 380px) {
 
@@ -1298,9 +1290,9 @@ footer span {
   }
 }
 
-/* ==========================================
+/* =====================================================
    PRINT
-========================================== */
+===================================================== */
 
 @media print {
 
