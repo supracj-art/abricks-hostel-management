@@ -119,7 +119,7 @@ table=function(list){
  if(!list.length)return '<div class="table-wrap"><div class="empty">No applications have been submitted yet.</div></div>';
  return '<div class="table-wrap"><table><thead><tr><th>Reference</th><th>Student</th><th>Service</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>'+list.map(x=>{
   const files=Array.isArray(x.data && x.data['Supporting file records'])?x.data['Supporting file records']:[];
-  return '<tr><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.data['Student full name']||'—')+'</td><td>'+esc(x.service)+'</td><td>'+new Date(x.submitted).toLocaleDateString()+'</td><td><span class="status">'+esc(x.status)+'</span></td><td><div class="table-actions">'+'<button class="action" onclick="viewApplicationDetails(&quot;'+esc(x.ref)+'&quot;)">View Details</button>'+(files.length?'<button class="action" onclick="viewDocuments(\''+esc(x.ref)+'\')">Documents ('+files.length+')</button>':'<span class="muted">No files</span>')+'<button class="action" onclick="review(\''+esc(x.ref)+'\')">Review</button></div></td></tr>';
+  return '<tr><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.data['Student full name']||'—')+'</td><td>'+esc(x.service)+'</td><td>'+new Date(x.submitted).toLocaleDateString()+'</td><td><span class="status">'+esc(x.status)+'</span></td><td><div class="table-actions">'+'<button class="action" onclick="viewApplicationDetails(&quot;'+esc(x.ref)+'&quot;)">View Details</button>'+(files.length?'<button class="action" onclick="viewDocuments(\''+esc(x.ref)+'\')">Documents ('+files.length+')</button>':'<span class="muted">No files</span>')+'<button class="action" onclick="review(\''+esc(x.ref)+'\')">Review</button><button class="action danger-action" onclick="deleteApplication(&quot;'+esc(x.ref)+'&quot;)">Delete</button></div></td></tr>';
  }).join('')+'</tbody></table></div>';
 };
 
@@ -180,6 +180,23 @@ window.viewDocuments=async function(ref){
   rows.push('<div class="attachment-row"><div class="attachment-info"><strong>'+esc(file.name||'Supporting document')+'</strong><span>'+esc(file.field||'Supporting document')+' · '+esc(file.contentType||'File')+' · '+size+'</span></div><div class="attachment-actions"><a class="action" href="'+esc(data.signedUrl)+'" target="_blank" rel="noopener noreferrer">View</a>'+(download.data?.signedUrl?'<a class="action" href="'+esc(download.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">Download</a>':'')+'</div></div>');
  }
  list.innerHTML=rows.join('');
+};
+window.deleteApplication=async function(ref){
+ const x=sharedRecords.find(a=>a.ref===ref);
+ if(!x){toast('Application not found.');return;}
+ const student=x.data?.['Student full name']||'this student';
+ const confirmed=window.confirm('PERMANENTLY DELETE APPLICATION?\\n\\nReference: '+ref+'\\nStudent: '+student+'\\n\\nThis deletes the application, its review history and attached files. This action cannot be undone.');
+ if(!confirmed)return;
+ const files=Array.isArray(x.data?.['Supporting file records'])?x.data['Supporting file records']:[];
+ const paths=files.map(f=>f?.path).filter(Boolean);
+ if(paths.length){
+  const {error:storageError}=await db.storage.from('hostel-private').remove(paths);
+  if(storageError){toast('Delete stopped: could not remove supporting files. '+storageError.message);return;}
+ }
+ const {error}=await db.from('applications').delete().eq('id',x.id);
+ if(error){toast('Delete failed: '+error.message);return;}
+ await loadSharedRecords();await renderDash();
+ toast('Application '+ref+' and its attached files were deleted.');
 };
 window.review=window.review=async ref=>{
  const x=sharedRecords.find(a=>a.ref===ref);if(!x)return;
