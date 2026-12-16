@@ -1,16 +1,515 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abricks College | Hostel Management</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head>
-<body><header class="topbar"><div class="brand"><img src="assets/abricks-logo.webp" alt="Abricks College logo"><div><small>KOLEJ ABRICKS</small><strong>Hostel Management Portal</strong></div></div><nav><button class="navbtn active" data-page="student">Student portal</button><button class="navbtn" data-page="admin">Staff workspace</button></nav></header>
-<main>
-<section id="studentPage" class="page"><div class="hero"><div><p class="eyebrow">STUDENT SERVICES</p><h1>Hostel applications, made simpler.</h1><p>Submit a request to Hostel Management. Keep your reference number to check your application status.</p></div><div class="hero-mark">
-    <img src="assets/abricks-logo.webp" alt="Abricks College Logo">
-</div>
-<div class="notice"><b>Before you apply</b><span>Required supporting documents are marked on each form. Submission is a request and does not mean approval.</span></div>
-<div class="panel" id="statusCheckPanel"><div class="panel-head"><div><p class="eyebrow">APPLICATION TRACKING</p><h2>Check your application status</h2></div></div><p class="muted">Enter the reference number given after submission and your Student ID to view the latest status.</p><form id="statusCheckForm" class="form-grid"><div class="field"><label for="statusReference">Application reference number</label><input id="statusReference" name="reference" required placeholder="e.g. ABH-2026-ABC123"></div><div class="field"><label for="statusStudentId">Student ID</label><input id="statusStudentId" name="studentId" required placeholder="Enter your Student ID"></div><div class="form-actions full"><button class="primary" type="submit">Check status</button></div></form><div id="statusResult" class="receipt hidden" aria-live="polite"></div></div>
-<div class="service-grid" id="serviceGrid"></div>
-<div class="panel form-panel" id="applicationPanel"><div class="panel-head"><div><p class="eyebrow">NEW APPLICATION</p><h2 id="formTitle">Select a service</h2></div><button class="quiet" id="closeForm">Close</button></div><form id="applicationForm"><div id="dynamicFields" class="form-grid"></div><div class="form-actions"><button class="primary" type="submit">Submit application</button><span class="muted">A reference number will be generated after submission.</span></div></form><div id="receipt" class="receipt hidden"></div></div>
-</section>
-<section id="adminPage" class="page hidden"><div id="adminLogin" class="login-wrap"><div class="login-card"><p class="eyebrow">STAFF WORKSPACE</p><h1>Administrator sign in</h1><p class="muted">Access is restricted to authorised Hostel Management staff.</p><form id="loginForm"><label>Admin email<input type="email" id="adminEmail" required placeholder="staff@college.edu.my"></label><label>Password<input type="password" id="adminPassword" required placeholder="Enter password"></label><button class="primary full" type="submit">Sign in</button><p class="muted tiny">Demo preview: configure secure authentication before using real student data. Do not use a shared or production password here.</p></form></div></div>
-<div id="dashboard" class="dashboard hidden"><aside class="sidebar"><p class="side-label">WORKSPACE</p><button class="side active" data-tab="overview">▦ &nbsp; Overview</button><button class="side" data-tab="applications">▤ &nbsp; Applications</button><button class="side" data-tab="students">♙ &nbsp; Students</button><button class="side" data-tab="maintenance">⌁ &nbsp; Maintenance</button><button class="side" data-tab="inspections">☑ &nbsp; Inspections</button><button class="side" data-tab="reports">▥ &nbsp; Reports & export</button><div class="side-bottom"><button id="logout" class="side">Sign out</button></div></aside><div class="dash-main"><div class="dash-title"><div><p class="eyebrow">STAFF WORKSPACE</p><h1 id="dashHeading">Hostel Management Dashboard</h1><p class="muted">Review applications, coordinate maintenance and monitor hostel operations.</p></div><span class="staff-pill">ADMIN</span></div><div id="dashContent"></div></div></div>
-</section>
-</main><footer>ABRICKS COLLEGE <span>•</span> HOSTEL MANAGEMENT <span>•</span> INTERNAL SERVICE PORTAL</footer><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Abricks College | Hostel Management Portal</title>
+
+    <!-- Website stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Excel export library -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+    <!-- =====================================
+         TOP NAVIGATION
+    ====================================== -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <img
+                src="assets/abricks-logo.webp"
+                alt="Abricks College Logo"
+            >
+
+            <div>
+                <small>KOLEJ ABRICKS</small>
+                <strong>Hostel Management Portal</strong>
+            </div>
+
+        </div>
+
+        <nav>
+            <button class="navbtn active" data-page="student">
+                Student portal
+            </button>
+
+            <button class="navbtn" data-page="admin">
+                Staff workspace
+            </button>
+        </nav>
+
+    </header>
+
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main>
+
+        <!-- =================================
+             STUDENT PORTAL
+        ================================== -->
+
+        <section id="studentPage" class="page">
+
+            <!-- HERO SECTION -->
+
+            <div class="hero">
+
+                <div>
+                    <p class="eyebrow">STUDENT SERVICES</p>
+
+                    <h1>Hostel applications, made simpler.</h1>
+
+                    <p>
+                        Submit a request to Hostel Management.
+                        Keep your reference number to check your
+                        application status.
+                    </p>
+                </div>
+
+                <!-- ABRICKS COLLEGE LOGO -->
+
+                <div class="hero-mark">
+
+                    <img
+                        src="assets/abricks-logo.webp"
+                        alt="Abricks College Logo"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- APPLICATION NOTICE -->
+
+            <div class="notice">
+
+                <b>Before you apply</b>
+
+                <span>
+                    Required supporting documents are marked
+                    on each form. Submission is a request and
+                    does not mean approval.
+                </span>
+
+            </div>
+
+
+            <!-- =================================
+                 APPLICATION STATUS CHECKING
+            ================================== -->
+
+            <div class="panel" id="statusCheckPanel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <p class="eyebrow">APPLICATION TRACKING</p>
+
+                        <h2>Check your application status</h2>
+                    </div>
+
+                </div>
+
+                <p class="muted">
+                    Enter the reference number given after
+                    submission and your Student ID to view
+                    the latest status.
+                </p>
+
+                <form id="statusCheckForm" class="form-grid">
+
+                    <div class="field">
+
+                        <label for="statusReference">
+                            Application reference number
+                        </label>
+
+                        <input
+                            type="text"
+                            id="statusReference"
+                            name="reference"
+                            required
+                            placeholder="e.g. ABH-2026-ABC123"
+                        >
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label for="statusStudentId">
+                            Student ID
+                        </label>
+
+                        <input
+                            type="text"
+                            id="statusStudentId"
+                            name="studentId"
+                            required
+                            placeholder="Enter your Student ID"
+                        >
+
+                    </div>
+
+
+                    <div class="form-actions full">
+
+                        <button
+                            class="primary"
+                            type="submit"
+                        >
+                            Check status
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <!-- STATUS RESULT -->
+
+                <div
+                    id="statusResult"
+                    class="receipt hidden"
+                    aria-live="polite"
+                ></div>
+
+            </div>
+
+
+            <!-- =================================
+                 STUDENT SERVICES
+            ================================== -->
+
+            <div
+                class="service-grid"
+                id="serviceGrid"
+            ></div>
+
+
+            <!-- =================================
+                 APPLICATION FORM
+            ================================== -->
+
+            <div
+                class="panel form-panel"
+                id="applicationPanel"
+            >
+
+                <div class="panel-head">
+
+                    <div>
+
+                        <p class="eyebrow">NEW APPLICATION</p>
+
+                        <h2 id="formTitle">
+                            Select a service
+                        </h2>
+
+                    </div>
+
+                    <button
+                        class="quiet"
+                        id="closeForm"
+                        type="button"
+                    >
+                        Close
+                    </button>
+
+                </div>
+
+
+                <form id="applicationForm">
+
+                    <div
+                        id="dynamicFields"
+                        class="form-grid"
+                    ></div>
+
+
+                    <div class="form-actions">
+
+                        <button
+                            class="primary"
+                            type="submit"
+                        >
+                            Submit application
+                        </button>
+
+                        <span class="muted">
+                            A reference number will be generated
+                            after submission.
+                        </span>
+
+                    </div>
+
+                </form>
+
+
+                <!-- SUBMISSION RECEIPT -->
+
+                <div
+                    id="receipt"
+                    class="receipt hidden"
+                ></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             STAFF WORKSPACE
+        ====================================== -->
+
+        <section
+            id="adminPage"
+            class="page hidden"
+        >
+
+            <!-- STAFF LOGIN -->
+
+            <div
+                id="adminLogin"
+                class="login-wrap"
+            >
+
+                <div class="login-card">
+
+                    <p class="eyebrow">STAFF WORKSPACE</p>
+
+                    <h1>Administrator sign in</h1>
+
+                    <p class="muted">
+                        Access is restricted to authorised
+                        Hostel Management staff.
+                    </p>
+
+
+                    <form id="loginForm">
+
+                        <label>
+                            Admin email
+
+                            <input
+                                type="email"
+                                id="adminEmail"
+                                required
+                                placeholder="staff@college.edu.my"
+                            >
+
+                        </label>
+
+
+                        <label>
+                            Password
+
+                            <input
+                                type="password"
+                                id="adminPassword"
+                                required
+                                placeholder="Enter password"
+                            >
+
+                        </label>
+
+
+                        <button
+                            class="primary full"
+                            type="submit"
+                        >
+                            Sign in
+                        </button>
+
+                        <p class="muted tiny">
+                            Access is restricted to authorised
+                            Hostel Management staff.
+                        </p>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 STAFF DASHBOARD
+            ================================== -->
+
+            <div
+                id="dashboard"
+                class="dashboard hidden"
+            >
+
+                <!-- SIDEBAR -->
+
+                <aside class="sidebar">
+
+                    <p class="side-label">
+                        WORKSPACE
+                    </p>
+
+
+                    <button
+                        class="side active"
+                        data-tab="overview"
+                    >
+                        ▦ &nbsp; Overview
+                    </button>
+
+
+                    <button
+                        class="side"
+                        data-tab="applications"
+                    >
+                        ▤ &nbsp; Applications
+                    </button>
+
+
+                    <button
+                        class="side"
+                        data-tab="students"
+                    >
+                        ♙ &nbsp; Students
+                    </button>
+
+
+                    <button
+                        class="side"
+                        data-tab="maintenance"
+                    >
+                        ⌁ &nbsp; Maintenance
+                    </button>
+
+
+                    <button
+                        class="side"
+                        data-tab="inspections"
+                    >
+                        ☑ &nbsp; Inspections
+                    </button>
+
+
+                    <button
+                        class="side"
+                        data-tab="reports"
+                    >
+                        ▥ &nbsp; Reports & Export
+                    </button>
+
+
+                    <!-- LOGOUT -->
+
+                    <div class="side-bottom">
+
+                        <button
+                            id="logout"
+                            class="side"
+                        >
+                            Sign out
+                        </button>
+
+                    </div>
+
+                </aside>
+
+
+                <!-- DASHBOARD CONTENT -->
+
+                <div class="dash-main">
+
+                    <div class="dash-title">
+
+                        <div>
+
+                            <p class="eyebrow">
+                                STAFF WORKSPACE
+                            </p>
+
+                            <h1 id="dashHeading">
+                                Hostel Management Dashboard
+                            </h1>
+
+                            <p class="muted">
+                                Review applications, coordinate
+                                maintenance and monitor hostel
+                                operations.
+                            </p>
+
+                        </div>
+
+
+                        <span class="staff-pill">
+                            ADMIN
+                        </span>
+
+                    </div>
+
+
+                    <!-- DYNAMIC DASHBOARD -->
+
+                    <div id="dashContent"></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer>
+
+        ABRICKS COLLEGE
+
+        <span>•</span>
+
+        HOSTEL MANAGEMENT
+
+        <span>•</span>
+
+        INTERNAL SERVICE PORTAL
+
+    </footer>
+
+
+    <!-- NOTIFICATION MESSAGE -->
+
+    <div
+        id="toast"
+        class="toast"
+    ></div>
+
+
+    <!-- =====================================
+         SUPABASE CONNECTION
+    ====================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- WEBSITE JAVASCRIPT -->
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>
