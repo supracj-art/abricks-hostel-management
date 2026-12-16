@@ -2,18 +2,17 @@
 /* =========================================
    ABRICKS COLLEGE
    HOSTEL MANAGEMENT PORTAL
-   PREMIUM GOLD & WHITE THEME
+   GOLD & WHITE THEME
+   TEXT-ONLY DESIGN — NO IMAGES
 ========================================= */
 
 :root {
-  --green: #B2934C;
-  --green2: #8C6D32;
   --gold: #B2934C;
+  --gold-dark: #8C6D32;
   --ink: #29251D;
   --muted: #827B6E;
   --paper: #FAF9F6;
   --line: #E8E0CF;
-
   --white: #FFFFFF;
   --light-gold: #F7F2E7;
   --soft-gold: #EFE5CD;
@@ -22,9 +21,7 @@
   --danger: #B94A48;
 }
 
-/* =========================================
-   GLOBAL
-========================================= */
+/* GLOBAL */
 
 * {
   box-sizing: border-box;
@@ -39,8 +36,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 15px Inter, ui-sans-serif, system-ui,
-        -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
+        -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 button,
@@ -58,18 +54,16 @@ button {
   display: none !important;
 }
 
-/* =========================================
-   TOP NAVIGATION
-========================================= */
+/* HEADER */
 
 .topbar {
-  height: 82px;
+  min-height: 82px;
   background: var(--white);
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 max(calc((100vw - 1240px)/2), 28px);
+  padding: 0 max(calc((100vw - 1240px) / 2), 28px);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -79,12 +73,19 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
+/* Text-only brand: no logo */
+
 .brand img {
-  width: 56px;
-  height: 60px;
-  object-fit: contain;
+  display: none !important;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .brand small {
@@ -98,10 +99,12 @@ button {
 .brand strong {
   font-size: 16px;
   color: var(--ink);
+  font-weight: 700;
 }
 
 .topbar nav {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
@@ -127,9 +130,7 @@ button {
   font-weight: 700;
 }
 
-/* =========================================
-   MAIN LAYOUT
-========================================= */
+/* MAIN LAYOUT */
 
 main {
   max-width: 1240px;
@@ -141,20 +142,26 @@ main {
   min-height: 70vh;
 }
 
-/* =========================================
-   HERO SECTION
-========================================= */
+/* HERO — LEFT ALIGNED, NO IMAGE */
 
 .hero {
+  width: 100%;
+  min-height: 232px;
   background: var(--white);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 42px 48px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: block;
+  text-align: left;
   overflow: hidden;
+}
+
+.hero-content {
+  width: 100%;
+  max-width: 700px;
+  margin: 0;
+  text-align: left;
 }
 
 .eyebrow {
@@ -167,35 +174,28 @@ main {
 
 .hero h1 {
   font-size: 34px;
-  margin: 0 0 10px;
+  line-height: 1.25;
+  margin: 0 0 14px;
   color: var(--ink);
+  font-weight: 700;
 }
 
 .hero p:not(.eyebrow) {
   color: var(--muted);
   max-width: 620px;
-  line-height: 1.6;
+  line-height: 1.65;
+  margin: 0;
 }
 
-.hero-mark {
-  font-size: 60px;
-  color: var(--gold);
-  border: 1px solid var(--soft-gold);
-  border-radius: 50%;
-  width: 120px;
-  height: 120px;
-  display: grid;
-  place-items: center;
+/* Hide any old hero image or placeholder */
+
+.hero-mark,
+.hero img,
+.hero picture {
+  display: none !important;
 }
 
-.hero-mark span {
-  font-size: 16px;
-  color: var(--gold);
-}
-
-/* =========================================
-   NOTICE / INFORMATION
-========================================= */
+/* NOTICE */
 
 .notice {
   margin: 22px 0;
@@ -211,6 +211,7 @@ main {
 
 .notice b {
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .notice span,
@@ -218,18 +219,17 @@ main {
   color: var(--muted);
 }
 
-/* =========================================
-   STUDENT SERVICE CARDS
-========================================= */
+/* SERVICE CARDS */
 
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin: 24px 0;
 }
 
-.service {
+.service,
+.service-card {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -239,13 +239,15 @@ main {
   transition: 0.2s ease;
 }
 
-.service:hover {
+.service:hover,
+.service-card:hover {
   border-color: var(--gold);
   transform: translateY(-3px);
   box-shadow: 0 8px 24px #b2934c18;
 }
 
-.service .ico {
+.service .ico,
+.service-icon {
   width: 40px;
   height: 40px;
   background: var(--light-gold);
@@ -257,25 +259,26 @@ main {
   margin-bottom: 16px;
 }
 
-.service h3 {
+.service h3,
+.service-card h3 {
   margin: 0 0 7px;
   font-size: 17px;
   color: var(--ink);
 }
 
-.service p {
+.service p,
+.service-card p {
   margin: 0;
   color: var(--muted);
   line-height: 1.5;
   font-size: 13px;
 }
 
-/* =========================================
-   PANELS / APPLICATION FORMS
-========================================= */
+/* PANELS */
 
 .panel,
-.login-card {
+.login-card,
+.card {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -283,31 +286,42 @@ main {
   margin-top: 26px;
 }
 
-.panel-head {
+.panel-head,
+.card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 15px;
 }
 
-.panel h2 {
+.panel h2,
+.card h3 {
   margin: 0;
   color: var(--ink);
 }
 
+.panel > .muted {
+  line-height: 1.6;
+}
+
+/* FORMS */
+
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-top: 20px;
 }
 
-.field {
+.field,
+.form-group {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.field.full {
+.field.full,
+.form-group.full-width {
   grid-column: 1 / -1;
 }
 
@@ -316,10 +330,6 @@ label {
   font-size: 13px;
   color: var(--ink);
 }
-
-/* =========================================
-   INPUT FIELDS
-========================================= */
 
 input,
 select,
@@ -357,24 +367,25 @@ input[type="file"] {
   cursor: pointer;
 }
 
-.hint {
+.hint,
+.form-hint {
   font-size: 11px;
   color: var(--muted);
   font-weight: 400;
 }
 
-/* =========================================
-   FORM BUTTONS
-========================================= */
+/* BUTTONS */
 
 .form-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 16px;
   margin-top: 24px;
 }
 
-.primary {
+.primary,
+.btn-primary {
   background: var(--gold);
   color: var(--white);
   border: 1px solid var(--gold);
@@ -384,26 +395,62 @@ input[type="file"] {
   cursor: pointer;
 }
 
-.primary:hover {
+.primary:hover,
+.btn-primary:hover {
   background: var(--dark-gold);
   border-color: var(--dark-gold);
   transform: translateY(-1px);
 }
 
-.primary:disabled {
+.primary:disabled,
+button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   transform: none;
 }
 
-.full {
+.full,
+.btn-block {
   width: 100%;
   margin-top: 8px;
 }
 
-/* =========================================
-   SUBMISSION RECEIPT
-========================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 19px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: var(--light-gold);
+  color: var(--dark-gold);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--white);
+}
+
+.btn-success {
+  background: var(--success);
+  color: var(--white);
+}
+
+/* RECEIPT AND STATUS */
 
 .receipt {
   margin-top: 20px;
@@ -419,9 +466,40 @@ input[type="file"] {
   color: var(--ink);
 }
 
-/* =========================================
-   STAFF LOGIN
-========================================= */
+.status,
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: var(--light-gold);
+  color: var(--dark-gold);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-pending {
+  background: #fff5df;
+  color: #b7791f;
+}
+
+.status-approved,
+.status-completed {
+  background: #eaf7ef;
+  color: #23865b;
+}
+
+.status-rejected {
+  background: #fdecea;
+  color: #c0392b;
+}
+
+.status-in-progress {
+  background: #eaf3fa;
+  color: #2874a6;
+}
+
+/* LOGIN */
 
 .login-wrap {
   display: grid;
@@ -454,19 +532,13 @@ input[type="file"] {
   line-height: 1.5;
 }
 
-/* =========================================
-   STAFF DASHBOARD
-========================================= */
+/* DASHBOARD */
 
 .dashboard {
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: 230px minmax(0, 1fr);
   gap: 22px;
 }
-
-/* =========================================
-   SIDEBAR
-========================================= */
 
 .sidebar {
   background: var(--white);
@@ -512,10 +584,6 @@ input[type="file"] {
   color: var(--danger);
 }
 
-/* =========================================
-   DASHBOARD HEADER
-========================================= */
-
 .dash-main {
   min-width: 0;
 }
@@ -524,6 +592,7 @@ input[type="file"] {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 15px;
   margin-bottom: 25px;
 }
 
@@ -543,39 +612,40 @@ input[type="file"] {
   background: var(--light-gold);
   padding: 8px 12px;
   border-radius: 30px;
+  white-space: nowrap;
 }
 
-/* =========================================
-   DASHBOARD STATISTICS
-========================================= */
+/* DASHBOARD STATS */
 
-.stats {
+.stats,
+.stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
-.stat {
+.stat,
+.stat-card {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 13px;
   padding: 20px;
 }
 
-.stat b {
+.stat b,
+.stat-card .stat-value {
   display: block;
   font-size: 27px;
   color: var(--dark-gold);
 }
 
-.stat span {
+.stat span,
+.stat-card .stat-label {
   color: var(--muted);
   font-size: 12px;
 }
 
-/* =========================================
-   DASHBOARD SECTIONS
-========================================= */
+/* DASHBOARD SECTIONS */
 
 .section-head {
   display: flex;
@@ -589,11 +659,10 @@ input[type="file"] {
   margin: 0;
 }
 
-/* =========================================
-   TABLES
-========================================= */
+/* TABLES */
 
-.table-wrap {
+.table-wrap,
+.table-wrapper {
   overflow: auto;
   background: var(--white);
   border: 1px solid var(--line);
@@ -630,18 +699,11 @@ tr:hover td {
   background: #FCFAF5;
 }
 
-.status {
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: var(--light-gold);
-  color: var(--dark-gold);
-  font-size: 11px;
-  font-weight: 700;
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
-
-/* =========================================
-   ACTION BUTTONS
-========================================= */
 
 .action {
   border: 1px solid var(--line);
@@ -657,19 +719,74 @@ tr:hover td {
   border-color: var(--gold);
 }
 
-/* =========================================
-   EMPTY STATES
-========================================= */
+/* FILTERS */
 
-.empty {
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filter-bar input,
+.filter-bar select {
+  min-width: 180px;
+}
+
+/* EMPTY STATES */
+
+.empty,
+.empty-state {
   padding: 38px;
   text-align: center;
   color: var(--muted);
 }
 
-/* =========================================
-   TOAST NOTIFICATION
-========================================= */
+/* MODAL */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: 15px;
+  padding: 28px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.modal-close {
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 50%;
+  background: #f2f0eb;
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* TOAST */
 
 .toast {
   position: fixed;
@@ -690,9 +807,15 @@ tr:hover td {
   opacity: 1;
 }
 
-/* =========================================
-   FOOTER
-========================================= */
+.toast.success {
+  background: var(--success);
+}
+
+.toast.error {
+  background: var(--danger);
+}
+
+/* FOOTER */
 
 footer {
   text-align: center;
@@ -709,14 +832,11 @@ footer span {
   padding: 0 8px;
 }
 
-/* =========================================
-   TABLET RESPONSIVENESS
-========================================= */
+/* TABLET */
 
 @media (max-width: 850px) {
-
   .service-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .dashboard {
@@ -734,37 +854,37 @@ footer span {
     grid-column: 1 / -1;
   }
 
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
+  .stats,
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* =========================================
-   MOBILE RESPONSIVENESS
-========================================= */
+/* MOBILE */
 
 @media (max-width: 560px) {
-
   .topbar {
-    padding: 0 14px;
-    height: 72px;
-  }
-
-  .brand img {
-    width: 42px;
+    min-height: 72px;
+    height: auto;
+    padding: 12px 14px;
+    gap: 10px;
   }
 
   .brand strong {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .brand small {
     font-size: 9px;
   }
 
+  .topbar nav {
+    gap: 4px;
+  }
+
   .navbtn {
     padding: 9px;
-    font-size: 12px;
+    font-size: 11px;
   }
 
   main {
@@ -773,15 +893,17 @@ footer span {
   }
 
   .hero {
-    padding: 28px 24px;
+    min-height: auto;
+    padding: 30px 24px;
+    border-radius: 15px;
   }
 
   .hero h1 {
     font-size: 26px;
   }
 
-  .hero-mark {
-    display: none;
+  .hero p:not(.eyebrow) {
+    font-size: 14px;
   }
 
   .notice {
@@ -807,6 +929,10 @@ footer span {
     flex-direction: column;
   }
 
+  .form-actions .primary {
+    width: 100%;
+  }
+
   .dash-title h1 {
     font-size: 22px;
   }
@@ -816,15 +942,19 @@ footer span {
     padding: 12px;
   }
 
-  .stats {
+  .stats,
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
-  .stat {
+  .stat,
+  .stat-card {
     padding: 14px;
   }
 
-  .stat b {
+  .stat b,
+  .stat-card .stat-value {
     font-size: 23px;
   }
 
@@ -842,22 +972,63 @@ footer span {
     bottom: 14px;
     text-align: center;
   }
-   .hero-mark {
-    width: 120px;
-    height: 120px;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: white;
+
+  .table-wrap,
+  .table-wrapper {
+    max-width: 100%;
+  }
 }
 
-.hero-mark img {
-    width: 85px;
-    height: 85px;
-    object-fit: contain;
+/* VERY SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .topbar nav {
+    width: 100%;
+  }
+
+  .navbtn {
+    flex: 1;
+  }
+
+  .hero {
+    padding: 25px 18px;
+  }
+
+  .hero h1 {
+    font-size: 23px;
+  }
+
+  .stats,
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* =========================================
-   END OF ABRICKS GOLD & WHITE THEME
-========================================= */
+/* PRINT */
+
+@media print {
+  body {
+    background: var(--white);
+  }
+
+  .topbar,
+  footer,
+  .sidebar,
+  .dashboard-actions,
+  .btn,
+  .toast {
+    display: none !important;
+  }
+
+  .panel,
+  .card,
+  .receipt {
+    box-shadow: none;
+    border: 1px solid #cccccc;
+  }
+}
