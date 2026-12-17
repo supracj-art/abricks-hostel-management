@@ -219,7 +219,7 @@ window.exportInspectionWorkbook=async function(){
   const wb=XLSX.utils.book_new();
   const addSheet=(name,data)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data.length?data:[{Information:'No inspection records available'}]),name);
   addSheet('Inspection Summary',records.map(x=>({
-   'Inspection Date':x.inspection_date,'Hostel / Building':x.hostel_name,'Room / Unit':x.unit_number,'Inspector':x.inspector_name,'Inspection Status':x.status,
+   'Inspection Type':x.inspection_type==='scheduled'?'Scheduled':'On-the-spot','Inspection Date':x.inspection_date,'Hostel / Building':x.hostel_name,'Room / Unit':x.unit_number,'Inspector':x.inspector_name,'Inspection Status':x.status,
    'Cleanliness Condition':x.cleanliness_status,'Cleanliness Notes':x.cleanliness_notes,'Maintenance Condition':x.maintenance_status,'Maintenance Notes':x.maintenance_notes,'Additional Remarks':x.findings,'Created At':x.created_at
   })));
   addSheet('Cleanliness Checks',records.map(x=>({'Inspection Date':x.inspection_date,'Hostel / Building':x.hostel_name,'Room / Unit':x.unit_number,'Inspector':x.inspector_name,'Condition':x.cleanliness_status,'Findings / Notes':x.cleanliness_notes})));
