@@ -70,16 +70,30 @@ $('#applicationForm').onsubmit=async e=>{
  if(selectedService==='maintenance'&&!filesToUpload.length){toast('Please attach at least one supporting photo or file.');return;}
  const ref='ABH-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
  const service=services.find(s=>s.id===selectedService);
- const uploads=filesToUpload.map(item=>{const safeName=item.file.name.replace(/[^a-zA-Z0-9._-]/g,'_');return {...item,path:'public-submissions/'+ref+'/'+Date.now()+'_'+safeName};});
+ const uploads=filesToUpload.map(item=>{const safeName=item.file.name.replace(/[^a-zA-Z0-9._-]/g,'_');return {...item,path:'public-submissions/'+ref+'/'+crypto.randomUUID()+'_'+safeName};});
+ // Upload every supporting document first. Never save a database record containing a file path
+ // unless the object has actually been stored successfully.
+ const uploadedPaths=[];
+ for(const item of uploads){
+  const {error:upErr}=await db.storage.from('hostel-private').upload(item.path,item.file,{contentType:item.file.type||'application/octet-stream',upsert:false});
+  if(upErr){
+   if(uploadedPaths.length)await db.storage.from('hostel-private').remove(uploadedPaths);
+   toast('Document upload failed for '+item.file.name+': '+upErr.message+'. The application was not submitted. Please try again.');
+   return;
+  }
+  uploadedPaths.push(item.path);
+ }
  data['Supporting file records']=uploads.map(x=>({field:x.field,name:x.file.name,path:x.path,contentType:x.file.type||'application/octet-stream',size:x.file.size}));
  const {error}=await db.from('applications').insert({reference_no:ref,user_id:null,service_type:selectedService,service_title:service.title,form_data:data});
- if(error){toast('Submission failed: '+error.message);return;}
- let uploadErrors=[];
- for(const item of uploads){const {error:upErr}=await db.storage.from('hostel-private').upload(item.path,item.file,{contentType:item.file.type||'application/octet-stream',upsert:false});if(upErr)uploadErrors.push(item.file.name+': '+upErr.message);}
+ if(error){
+  if(uploadedPaths.length)await db.storage.from('hostel-private').remove(uploadedPaths);
+  toast('Submission failed: '+error.message+'. Uploaded documents were cleaned up; please try again.');
+  return;
+ }
  await loadSharedRecords();
  $('#applicationForm').classList.add('hidden');$('#receipt').classList.remove('hidden');
- $('#receipt').innerHTML='<b>Application submitted</b><p>Your reference number is <strong>'+esc(ref)+'</strong>.</p><p>Status: Pending Review</p><p>Your application has been sent to Hostel Management. Keep this reference number.</p>'+(uploadErrors.length?'<p>Some attachments need attention: '+esc(uploadErrors.join('; '))+'</p>':'');
- toast(uploadErrors.length?'Application saved; some attachments failed.':'Application submitted successfully.');
+ $('#receipt').innerHTML='<b>Application submitted</b><p>Your reference number is <strong>'+esc(ref)+'</strong>.</p><p>Status: Pending Review</p><p>Your application and supporting documents have been saved. Hostel Management will review your submission. Keep this reference number.</p>';
+ toast('Application and supporting documents submitted successfully.');
 };
 
 const oldLoginForm=$('#loginForm');
